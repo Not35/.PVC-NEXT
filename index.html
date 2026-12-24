@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>รับสมัครนักเรียน-นักศึกษา | วิทยาลัยอาชีวศึกษาปากพนัง</title>
+  <title>ระบบรับสมัครนักเรียน-นักศึกษา | วิทยาลัยอาชีวศึกษาปากพนัง</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -102,7 +102,7 @@
             <label for="studentPhone" class="block text-sm font-semibold text-slate-700 mb-1.5">
               <i class="fa-solid fa-mobile-screen-button text-sky-500 mr-1.5"></i>เบอร์โทรนักเรียน <span class="text-rose-500">*</span>
             </label>
-            <input type="tel" id="studentPhone" name="studentPhone" maxlength="10" inputmode="numeric" placeholder="08XXXXXXXX" required
+            <input type="tel" id="studentPhone" name="studentPhone" maxlength="10" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="tel-national" placeholder="08XXXXXXXX" required
               class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none transition-all text-slate-800 placeholder:text-slate-400">
             <p class="text-xs text-slate-400 mt-1">กรอกตัวเลข 10 หลัก ไม่ต้องใส่ขีด (-)</p>
           </div>
@@ -111,7 +111,7 @@
             <label for="parentPhone" class="block text-sm font-semibold text-slate-700 mb-1.5">
               <i class="fa-solid fa-phone-volume text-amber-500 mr-1.5"></i>เบอร์ติดต่อผู้ปกครอง <span class="text-rose-500">*</span>
             </label>
-            <input type="tel" id="parentPhone" name="parentPhone" maxlength="10" inputmode="numeric" placeholder="08XXXXXXXX" required
+            <input type="tel" id="parentPhone" name="parentPhone" maxlength="10" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" autocomplete="tel-national" placeholder="08XXXXXXXX" required
               class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-100 outline-none transition-all text-slate-800 placeholder:text-slate-400">
             <p class="text-xs text-slate-400 mt-1">กรอกตัวเลข 10 หลัก ไม่ต้องใส่ขีด (-)</p>
           </div>
@@ -270,9 +270,28 @@
     }
     loadSiteLogo();
 
+    const THAI_DIGITS = {
+      '๐': '0', '๑': '1', '๒': '2', '๓': '3', '๔': '4',
+      '๕': '5', '๖': '6', '๗': '7', '๘': '8', '๙': '9'
+    };
+
+    function normalizePhone(val) {
+      return String(val || '')
+        .replace(/[๐-๙]/g, ch => THAI_DIGITS[ch] ?? ch)
+        .replace(/\D/g, '')
+        .slice(0, 10);
+    }
+
     ['studentPhone', 'parentPhone'].forEach(id => {
-      document.getElementById(id).addEventListener('input', function () {
-        this.value = this.value.replace(/\D/g, '').slice(0, 10);
+      const el = document.getElementById(id);
+      el.addEventListener('input', function () {
+        const cleaned = normalizePhone(this.value);
+        if (this.value !== cleaned) this.value = cleaned;
+      });
+      el.addEventListener('paste', function (e) {
+        e.preventDefault();
+        const pasted = (e.clipboardData || window.clipboardData).getData('text') || '';
+        this.value = normalizePhone(pasted);
       });
     });
 
@@ -298,9 +317,9 @@
       const prefixEl = document.querySelector('input[name="prefix"]:checked');
       const levelEl = document.querySelector('input[name="level"]:checked');
       const fullName = document.getElementById('fullName').value.trim();
-      const studentPhone = document.getElementById('studentPhone').value.trim();
+      const studentPhone = normalizePhone(document.getElementById('studentPhone').value);
       const school = document.getElementById('school').value.trim();
-      const parentPhone = document.getElementById('parentPhone').value.trim();
+      const parentPhone = normalizePhone(document.getElementById('parentPhone').value);
 
       if (!prefixEl) return showError('กรุณาเลือกคำนำหน้า');
       if (!fullName) return showError('กรุณากรอกชื่อ-นามสกุล');
